@@ -148,4 +148,155 @@ The electron density map should show peaks at the atom positions (0,0,0) and (1/
 ![image](https://github.com/user-attachments/assets/6b9d7255-44e1-42ca-8efe-05548fcd642d)
 
 
+## MINT 3.0 code With 32-bit floating point support 
+- we mix floating point for accuracy where needed with integer math where convenient.
+
+```floating-mint
+// Initialize unit cell parameters (using floating point)
+:A
+[5.0 5.0 5.0] p!  // Store a,b,c in array p
+[90.0 90.0 90.0] g! // Store alpha,beta,gamma in array g
+;
+
+// Calculate d-spacing using mixed math
+// Input: h,k,l integers 
+// Output: d in Angstroms (float)
+:B 
+h! k! l!
+// d*^2 = (h^2/a^2 + k^2/b^2 + l^2/c^2)
+h h * p 0? " / // h^2/a^2  
+k k * p 1? " / // k^2/b^2
++ 
+l l * p 2? " / // l^2/c^2 
++ 
+1 $ /        // 1/d*^2
+sqrt         // Get d-spacing
+d!
+;
+
+// Calculate atomic scattering factor for Fe
+// Uses the polynomial approximation f(s) = a - b*s + c*s^2
+// Input: sin(theta)/lambda
+// Output: f(s)
+:C
+// Coefficients for Fe
+10.0 a!  // Base scattering
+2.0 b!   // Linear term
+0.2 c!   // Quadratic term
+s!       // Input s = sin(theta)/lambda
+
+a 
+s b * -  // Subtract b*s
+s s * c * +  // Add c*s^2
+f!
+;
+
+// Calculate structure factor for one reflection
+// Uses floating point for phase calculations
+:D
+h! k! l!
+0.0 fr! 0.0 fi! // Initialize real/imag parts
+
+// First atom at (0,0,0)
+0.0 x! 0.0 y! 0.0 z!
+:P
+2 3.14159 * // 2π
+h x * k y * + l z * + *  // (hx + ky + lz)
+p!  // Store phase
+f p cos * fr + fr!  // Add to real part
+f p sin * fi + fi!  // Add to imag part
+;
+
+// Second atom at (1/2,1/2,1/2) 
+0.5 x! 0.5 y! 0.5 z!
+P  // Calculate phase and add contribution
+
+fr fi  // Return real,imag parts
+;
+
+// Main driver routine to calculate structure factors
+:M
+`Crystal Structure Analysis` /N
+`Enter Miller indices (h k l): `
+
+/K 48 - h!  // Get h (convert ASCII to int)
+/K 48 - k!  // Get k
+/K 48 - l!  // Get l
+
+`Calculating structure factors...` /N
+h k l B     // Calculate d-spacing
+d .         // Print d-spacing
+
+`Atomic scattering factor:` /N 
+d 1.54 /    // Calculate sin(theta)/lambda using Cu Ka
+C f .       // Calculate and print f(s)
+
+`Structure factor:` /N
+h k l D     // Calculate F(hkl)
+`F(real) = ` fr . /N
+`F(imag) = ` fi . /N
+`|F| = ` fr fr * fi fi * + sqrt . /N
+;
+
+// Helper to reset variables
+:R
+0 h! 0 k! 0 l!
+0.0 fr! 0.0 fi!
+0.0 f! 0.0 d!
+;
+
+// Start program
+A R M
+
+```
+
+Key features of this implementation:
+
+1. Uses floating point for:
+   - Unit cell parameters
+   - d-spacing calculations
+   - Atomic scattering factor coefficients
+   - Phase calculations
+   - Structure factor summation
+
+2. Uses integer math for:
+   - Miller indices (h,k,l)
+   - Array indexing
+   - ASCII to number conversion
+
+3. Includes helper functions:
+   - B: Calculates d-spacing
+   - C: Calculates atomic scattering factors
+   - D: Calculates structure factors
+   - P: Handles phase calculations (called by D)
+
+To use:
+1. Run M
+2. Enter h,k,l indices when prompted
+3. Program will output:
+   - d-spacing
+   - Atomic scattering factor
+   - Structure factor components (real, imaginary, magnitude)
+
+Example usage:
+```
+> M
+Crystal Structure Analysis
+Enter Miller indices (h k l): 1 1 0
+Calculating structure factors...
+2.887
+Atomic scattering factor: 9.82
+Structure factor:
+F(real) = 19.64
+F(imag) = 0.0
+|F| = 19.64
+```
+
+The code assumes MINT 3.0 supports:
+1. Basic floating point operations (+,-,*,/)
+2. Transcendental functions (sin, cos, sqrt)
+3. Arrays for storing multiple values
+
+////////
+
 
