@@ -139,3 +139,10 @@ I've simplified it by:
 4. Adding more informative output
 
 The electron density map should show peaks at the atom positions (0,0,0) and (1/2,1/2,1/2), and the structure factors should show the characteristic pattern for a BCC lattice.
+
+![image](https://github.com/user-attachments/assets/f971760f-b920-4f49-a756-06178d3c8bc3)
+
+![image](https://github.com/user-attachments/assets/6b9d7255-44e1-42ca-8efe-05548fcd642d)
+
+
+
