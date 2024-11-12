@@ -1,7 +1,10 @@
 Here's a single file that will work in Octave:
 
 ```octave
-% X-ray Crystal Structure Analysis Script
+% X-ray Crystallography Analysis Program
+% Based on SILLIAC implementation described by H.C. Freeman
+
+ 
 
 % Define unit cell parameters (a, b, c, alpha, beta, gamma)
 unit_cell = [5.0, 5.0, 5.0, 90, 90, 90];  % Simple cubic cell
